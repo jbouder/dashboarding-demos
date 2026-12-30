@@ -3,7 +3,8 @@
   Demo warehouse   the read-only connection
   monthly_kpis     governed dataset, with saved metrics
   daily_revenue    governed dataset, with saved metrics
-  Demo viewer      a role that can view both datasets
+  line_facts       governed dataset, one row per order line, for drill-down
+  Demo viewer      a role that can view the datasets and the rows behind a chart
   EMEA only        a row-level security rule: region = 'EMEA'
   emea             a user with both roles, password emea-viewer-1
 
@@ -42,12 +43,27 @@ DATASETS = {
         "Daily revenue by region, segment and channel.",
         [REVENUE, ORDERS],
     ),
+    "line_facts": (
+        "order_date",
+        "One row per order line, with product and category. For drilling down.",
+        [
+            REVENUE,
+            ("orders", "Orders", "COUNT(DISTINCT order_id)", ",d", "Completed orders"),
+            ("units", "Units", "SUM(units)", ",d", "Units sold"),
+        ],
+    ),
+}
+# Calculated columns, by dataset: name, label, SQL, description.
+COLUMNS = {
+    "line_facts": [
+        ("quarter", "Quarter", """to_char(order_date, '"Q"Q YYYY')""", "Calendar quarter, such as Q3 2026"),
+    ],
 }
 
 app = create_app()
 
 with app.app_context():
-    from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable, SqlMetric
+    from superset.connectors.sqla.models import RowLevelSecurityFilter, SqlaTable, SqlMetric, TableColumn
     from superset.extensions import db
     from superset.extensions import security_manager as sm
     from superset.models.core import Database
@@ -88,12 +104,28 @@ with app.app_context():
             if {m.metric_name for m in table.metrics} != {m[0] for m in metrics}
             else table.metrics
         )
+        for key, label, sql, text in COLUMNS.get(name, []):
+            if key not in {c.column_name for c in table.columns}:
+                table.columns.append(
+                    TableColumn(
+                        uuid=uuid.uuid5(NAMESPACE, f"{name}.column.{key}"),
+                        column_name=key,
+                        verbose_name=label,
+                        expression=sql,
+                        description=text,
+                        type="TEXT",
+                        groupby=True,
+                        filterable=True,
+                    )
+                )
         session.commit()
         datasets.append(table)
 
     viewer = sm.find_role("Demo viewer") or sm.add_role("Demo viewer")
     grants = list(sm.find_role("Gamma").permissions)
     grants += [sm.add_permission_view_menu("datasource_access", d.get_perm()) for d in datasets]
+    # Lets a viewer right-click a chart and see its rows. The EMEA rule still applies.
+    grants.append(sm.add_permission_view_menu("can_samples", "Datasource"))
     for grant in grants:
         if grant not in viewer.permissions:
             viewer.permissions.append(grant)

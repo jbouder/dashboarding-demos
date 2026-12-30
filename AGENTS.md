@@ -86,6 +86,10 @@ Chart rules, for `params` in each file in `charts/`:
 - **Mixed charts.** Each half has its own filters. Copy `adhoc_filters` to
   `adhoc_filters_b`. When both halves share a unit, set `yAxisIndexB: 0`, or
   they get different scales.
+- **Drill-down.** Set `cross_filters_enabled: true`, and each chart's scope in
+  `metadata.chart_configuration`. Use upright bars on any chart people select:
+  selecting a sideways bar (`orientation: horizontal`) filters by its value and
+  not its name, so the other charts go empty.
 - **Check the dates shown.** Compare the first and last period on each chart
   with the spec.
 

@@ -1,0 +1,37 @@
+slice_name: Revenue by customer segment, Q2 and Q3 2026 ($)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  row_limit: 10000
+  rich_tooltip: true
+  show_value: true
+  metrics:
+  - revenue
+  x_axis: segment
+  groupby:
+  - quarter
+  time_grain_sqla: null
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: quarter
+    operator: IN
+    comparator:
+    - Q2 2026
+    - Q3 2026
+  x_axis_sort: segment
+  x_axis_sort_asc: true
+  y_axis_format: $,.3s
+  show_legend: true
+  legendOrientation: top
+  legendType: scroll
+  sort_series_type: name
+  sort_series_ascending: true
+query_context: null
+cache_timeout: null
+uuid: 30368c12-f765-5320-939c-f8f7413df8a7
+version: 1.0.0
+dataset_uuid: a50d3f47-2c83-582d-a44b-7bb8c09e9c04

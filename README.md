@@ -120,7 +120,7 @@ If the demo needs data that is not here yet:
 | `specs/` | One spec per dashboard, and a template |
 | `shared/` | Metric definitions, design rules, the quality bar and known answers |
 | `dashboards/` | The committed dashboards |
-| [`examples/`](examples/README.md) | Finished versions of both demos, with their specs |
+| [`examples/`](examples/README.md) | Finished versions of both demos, and two advanced dashboards with drill-down, with their specs |
 | `grafana/`, `superset/`, `warehouse/` | Setup for each platform and the data |
 | [`AGENTS.md`](AGENTS.md) | The spec-driven rules AI agents follow |
 | `scripts/` | The incident, the data and spec checks, and Superset export and import |
