@@ -32,6 +32,6 @@ For someone making a decision in a meeting.
 - A heading for each section, with one sentence on what to look for.
 - Text must stay true when filters change. Describe what to look for, not
   what the numbers currently say.
-- Blue (`#2563eb`) for actuals and orange (`#f08c2e`) for target. For
+- Blue (`#2563eb`) for actuals and orange (`#d9730d`) for target. For
   channels: blue web, teal (`#0f9d8a`) mobile, purple (`#8b5cf6`) partner.
 - At most six charts.

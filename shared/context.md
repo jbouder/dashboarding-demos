@@ -58,6 +58,9 @@ target. A channel filter cannot apply to a chart that shows targets.
 | `ops.incidents` | incident | `service`, `kind` (`errors` or `latency`), `started_at`, `ends_at` |
 
 - **Error rate:** `sum(errors) / sum(requests)` over the period shown.
+- **p95 latency:** the highest `p95_latency_ms` reading in the period shown, or
+  in each time bucket on a chart. p95 values cannot be averaged correctly. Say
+  "highest" in the title.
 - **Alert limit:** 5% error rate over the last minute, for 20 seconds. Defined
   in `grafana/provisioning/alerting/service-alerts.yaml`.
 - History loaded at startup has a row every 10 seconds, and live rows come
