@@ -56,17 +56,34 @@ The spec's file name is the dashboard's name everywhere:
 ## Superset
 
 Superset 6.1's MCP server can make charts and a basic dashboard. It cannot set
-filters, headings, layout or the slug. Do those in the exported YAML.
+filters, headings, layout, sorting, colors or the slug. Do those in the exported
+YAML.
 
 1. Make each chart with the `superset` MCP server, using the datasets' saved
    metrics. Charts are not saved by default: preview, then save.
 2. Make the dashboard with `generate_dashboard`, published, with the title from
    the spec.
 3. Run `make superset-export NAME=<title-as-a-slug>`.
-4. Edit the file in `dashboards/`: `slug`, `position` for headings and layout,
+4. Edit the files in `charts/`. See the chart rules below.
+5. Edit the file in `dashboards/`: `slug`, `position` for headings and layout,
    and `metadata.native_filter_configuration` for filters. A filter's target
    uses `datasetUuid`, from the files in `datasets/`. A filter skips the charts
-   whose `chartId` is in its `scope.excluded`.
-5. Run `make superset-import NAME=<slug>`, and look at the result.
+   whose `chartId` is in its `scope.excluded`. Set colors by name in
+   `metadata.label_colors`.
+6. Run `make superset-delete NAME=<slug>`, then `make superset-import` with the
+   same name, and look at the result. Import skips charts that already exist, so
+   without the delete, your chart edits do nothing.
+
+Chart rules, for `params` in each file in `charts/`:
+
+- **Dates on a time axis.** The MCP server's date filters do nothing on these
+  charts, and there is no error. Remove `granularity_sqla`, and use one filter
+  with `operator: TEMPORAL_RANGE` and
+  `comparator: "2026-07-01 : 2026-10-01"`. The end date is not included.
+- **Mixed charts.** Each half has its own filters. Copy `adhoc_filters` to
+  `adhoc_filters_b`. When both halves share a unit, set `yAxisIndexB: 0`, or
+  they get different scales.
+- **Check the dates shown.** Compare the first and last period on each chart
+  with the spec.
 
 Leave every `uuid` as it is. Superset matches charts and datasets by them.
