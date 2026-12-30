@@ -1,0 +1,736 @@
+{
+  "uid": "checkout-oncall",
+  "title": "Checkout on-call",
+  "description": "For the engineer on call: is checkout healthy, since when, and how bad is it? Built from specs/checkout-oncall.md.",
+  "tags": [],
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "schemaVersion": 41,
+  "templating": {
+    "list": []
+  },
+  "annotations": {
+    "list": []
+  },
+  "links": [],
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Checkout status",
+      "description": "Healthy: the error rate over the last minute is 5% or less. Unhealthy: it is above 5%, the same limit as the alert. No recent data: the newest data is over a minute old. Latency does not change the status.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 7,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT CASE\n    WHEN max(ts) IS NULL OR max(ts) < now() - interval '1 minute' THEN 'No recent data'\n    WHEN sum(errors) FILTER (WHERE ts > now() - interval '1 minute')::float\n       / nullif(sum(requests) FILTER (WHERE ts > now() - interval '1 minute'), 0) > 0.05 THEN 'Unhealthy'\n    ELSE 'Healthy'\n  END AS status\nFROM ops.request_metrics\nWHERE service = 'checkout' AND ts > now() - interval '10 minutes'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5a6270",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No recent data",
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "Healthy": {
+                  "text": "Healthy",
+                  "color": "#5a6270",
+                  "index": 0
+                },
+                "Unhealthy": {
+                  "text": "Unhealthy",
+                  "color": "#d92d20",
+                  "index": 1
+                },
+                "No recent data": {
+                  "text": "No recent data",
+                  "color": "#b54708",
+                  "index": 2
+                }
+              }
+            }
+          ]
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^status$/"
+        },
+        "textMode": "value",
+        "colorMode": "background_solid",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 56
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Error rate, last minute (limit 5%)",
+      "description": "Failed checkout requests divided by all checkout requests, over the last minute.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 7,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT sum(errors)::float / nullif(sum(requests), 0) AS error_rate\nFROM ops.request_metrics\nWHERE service = 'checkout' AND ts > now() - interval '1 minute'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "#d92d20",
+                "value": 0.05
+              }
+            ]
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Current checkout incident",
+      "description": "The incident happening now, or one that ended in the last minute.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 7,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT\n  extract(epoch FROM started_at) * 1000 AS \"Started\",\n  initcap(kind) AS \"Type\"\nFROM ops.incidents\nWHERE service = 'checkout' AND started_at <= now() AND ends_at > now() - interval '1 minute'\nORDER BY started_at DESC\nLIMIT 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No current incident"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MMM D, HH:mm"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/.*/"
+        },
+        "textMode": "auto",
+        "colorMode": "none",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "titleSize": 16,
+          "valueSize": 26
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Age of newest data (h:m:s)",
+      "description": "Time since the last checkout measurement. New data comes every 5 seconds.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 5,
+        "x": 19,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT greatest(0, extract(epoch FROM now() - max(ts)))::float AS age\nFROM ops.request_metrics\nWHERE service = 'checkout'"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "dthms",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              },
+              {
+                "color": "#e05d00",
+                "value": 60
+              }
+            ]
+          },
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "values": false,
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": ""
+        },
+        "textMode": "value",
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "vertical",
+        "wideLayout": true,
+        "text": {
+          "valueSize": 48
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Checkout error rate, over the minute before each point (dashed line: 5% alert limit)",
+      "description": "Is checkout failing, since when, and how badly? Gaps mean there was no data.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH rolling AS (\n  SELECT ts,\n    sum(errors) OVER last_minute::float / nullif(sum(requests) OVER last_minute, 0) AS error_rate\n  FROM ops.request_metrics\n  WHERE service = 'checkout'\n    AND ts >= $__timeFrom()::timestamptz - interval '1 minute'\n    AND ts <= $__timeTo()::timestamptz\n  WINDOW last_minute AS (ORDER BY ts RANGE BETWEEN interval '1 minute' PRECEDING AND CURRENT ROW)\n)\nSELECT\n  time_bucket_gapfill('$__interval'::interval, ts, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(error_rate) AS \"Checkout error rate\"\nFROM rolling\nWHERE ts >= $__timeFrom()::timestamptz AND ts <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "axisSoftMax": 0.06,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#d92d20",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "10s"
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Checkout requests per second",
+      "description": "Complete minutes only, so the newest point can be up to two minutes old. Gaps mean data was missing.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 0,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH buckets AS (\n  SELECT time_bucket('$__interval'::interval, ts) AS bucket, sum(requests) AS requests, min(ts) AS first_ts, max(ts) AS last_ts\n  FROM ops.request_metrics\n  WHERE service = 'checkout'\n    AND ts >= time_bucket('$__interval'::interval, $__timeFrom()::timestamptz)\n    AND ts < time_bucket('$__interval'::interval, least($__timeTo()::timestamptz, now()))\n  GROUP BY 1\n)\nSELECT\n  time_bucket_gapfill('$__interval'::interval, bucket, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(CASE\n    WHEN first_ts > bucket + interval '15 seconds'\n      OR last_ts < bucket + '$__interval'::interval - interval '15 seconds' THEN NULL\n    ELSE requests / extract(epoch FROM '$__interval'::interval)\n  END)::float AS \"Requests per second\"\nFROM buckets\nWHERE bucket >= $__timeFrom()::timestamptz - '$__interval'::interval AND bucket <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "reqps",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5a6270",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "1m"
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Checkout p95 latency, highest in each minute",
+      "description": "95% of requests were faster than this. Each point is the highest 5-second reading in that minute. There is no agreed limit.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 8,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT\n  time_bucket_gapfill('$__interval'::interval, ts, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(p95_latency_ms) AS \"p95 latency\"\nFROM ops.request_metrics\nWHERE service = 'checkout' AND ts >= $__timeFrom()::timestamptz AND ts <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "ms",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5a6270",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "1m"
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Payments error rate (dashed line: 5% alert limit)",
+      "description": "Checkout depends on payments. If this is high too, look at payments first. Measured over the minute before each point.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 8,
+        "x": 16,
+        "y": 12
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH rolling AS (\n  SELECT ts,\n    sum(errors) OVER last_minute::float / nullif(sum(requests) OVER last_minute, 0) AS error_rate\n  FROM ops.request_metrics\n  WHERE service = 'payments'\n    AND ts >= $__timeFrom()::timestamptz - interval '1 minute'\n    AND ts <= $__timeTo()::timestamptz\n  WINDOW last_minute AS (ORDER BY ts RANGE BETWEEN interval '1 minute' PRECEDING AND CURRENT ROW)\n)\nSELECT\n  time_bucket_gapfill('$__interval'::interval, ts, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(error_rate) AS \"Payments error rate\"\nFROM rolling\nWHERE ts >= $__timeFrom()::timestamptz AND ts <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "axisSoftMax": 0.06,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#d92d20",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "10s"
+    },
+    {
+      "id": 9,
+      "type": "table",
+      "title": "Checkout incidents, last 24 hours",
+      "description": "Newest first. This list does not follow the time picker.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT\n  CASE WHEN ends_at > now() THEN 'Ongoing' ELSE 'Ended' END AS \"Status\",\n  initcap(kind) AS \"Type\",\n  started_at AS \"Started\",\n  CASE WHEN ends_at <= now() THEN ends_at END AS \"Ended\",\n  extract(epoch FROM least(ends_at, now()) - started_at)::float AS \"Lasted\"\nFROM ops.incidents\nWHERE service = 'checkout' AND started_at <= now() AND ends_at > now() - interval '24 hours'\nORDER BY started_at DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "noValue": "No checkout incidents in the last 24 hours",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lasted"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dthms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MMM D, YYYY HH:mm:ss"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ended"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MMM D, YYYY HH:mm:ss"
+              },
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}
