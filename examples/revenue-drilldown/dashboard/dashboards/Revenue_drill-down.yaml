@@ -1,0 +1,431 @@
+dashboard_title: Revenue drill-down
+description: null
+css: null
+slug: revenue-drilldown
+certified_by: null
+certification_details: null
+published: true
+uuid: 7857300b-8ec2-5459-b4c2-83ae03a86da4
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-top
+    - ROW-where
+    - ROW-when
+    - ROW-who-text
+    - ROW-who
+    - ROW-orders
+    parents:
+    - ROOT_ID
+  ROW-top:
+    type: ROW
+    id: ROW-top
+    children:
+    - MARKDOWN-top
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  MARKDOWN-top:
+    type: MARKDOWN
+    id: MARKDOWN-top
+    children: []
+    meta:
+      width: 12
+      height: 12
+      code: '**Q3 2026 against Q2 2026.** April 1 to September 30, 2026. Sales data
+        through November 21, 2026.
+
+
+        **To drill down,** select a bar in the first two charts. Every chart that
+        can use the choice changes. **To go back,** close its tag (×) under Cross-filters,
+        on the left.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-top
+  ROW-where:
+    type: ROW
+    id: ROW-where
+    children:
+    - COLUMN-region
+    - COLUMN-channel
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  COLUMN-region:
+    type: COLUMN
+    id: COLUMN-region
+    children:
+    - MARKDOWN-region
+    - CHART-region
+    meta:
+      background: BACKGROUND_TRANSPARENT
+      width: 5
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+  MARKDOWN-region:
+    type: MARKDOWN
+    id: MARKDOWN-region
+    children: []
+    meta:
+      width: 5
+      height: 10
+      code: '### 1. Which region?
+
+
+        The lowest region is first. Below 100% missed its target. Select a region.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+    - COLUMN-region
+  CHART-region:
+    type: CHART
+    id: CHART-region
+    children: []
+    meta:
+      chartId: 1
+      uuid: 470d9d3d-75a4-55cc-a9d0-716e4affd5d9
+      sliceName: Attainment by region, Q3 2026 (% of target)
+      width: 5
+      height: 40
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+    - COLUMN-region
+  COLUMN-channel:
+    type: COLUMN
+    id: COLUMN-channel
+    children:
+    - MARKDOWN-channel
+    - CHART-channel
+    meta:
+      background: BACKGROUND_TRANSPARENT
+      width: 7
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+  MARKDOWN-channel:
+    type: MARKDOWN
+    id: MARKDOWN-channel
+    children: []
+    meta:
+      width: 7
+      height: 10
+      code: '### 2. Which channel?
+
+
+        Look for a channel that fell from Q2 to Q3. Select it.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+    - COLUMN-channel
+  CHART-channel:
+    type: CHART
+    id: CHART-channel
+    children: []
+    meta:
+      chartId: 2
+      uuid: a4fa3e55-0040-5dbe-85bf-5ee8cef879a7
+      sliceName: Revenue by channel, Q2 and Q3 2026 ($)
+      width: 7
+      height: 40
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-where
+    - COLUMN-channel
+  ROW-when:
+    type: ROW
+    id: ROW-when
+    children:
+    - COLUMN-month
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  COLUMN-month:
+    type: COLUMN
+    id: COLUMN-month
+    children:
+    - MARKDOWN-month
+    - CHART-month
+    meta:
+      background: BACKGROUND_TRANSPARENT
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-when
+  MARKDOWN-month:
+    type: MARKDOWN
+    id: MARKDOWN-month
+    children: []
+    meta:
+      width: 12
+      height: 10
+      code: '### 3. When did it change?
+
+
+        Look for a sudden step, and whether revenue came back.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-when
+    - COLUMN-month
+  CHART-month:
+    type: CHART
+    id: CHART-month
+    children: []
+    meta:
+      chartId: 3
+      uuid: 12386473-b87d-5003-bb75-5e509eb933af
+      sliceName: Revenue by month, January to October 2026 ($)
+      width: 12
+      height: 34
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-when
+    - COLUMN-month
+  ROW-who-text:
+    type: ROW
+    id: ROW-who-text
+    children:
+    - MARKDOWN-who
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  MARKDOWN-who:
+    type: MARKDOWN
+    id: MARKDOWN-who
+    children: []
+    meta:
+      width: 12
+      height: 10
+      code: '### 4. Which customers and products?
+
+
+        Compare the gray Q2 bar with the blue Q3 bar. The biggest drop matters most.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-who-text
+  ROW-who:
+    type: ROW
+    id: ROW-who
+    children:
+    - CHART-segment
+    - CHART-category
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  CHART-segment:
+    type: CHART
+    id: CHART-segment
+    children: []
+    meta:
+      chartId: 4
+      uuid: 30368c12-f765-5320-939c-f8f7413df8a7
+      sliceName: Revenue by customer segment, Q2 and Q3 2026 ($)
+      width: 5
+      height: 40
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-who
+  CHART-category:
+    type: CHART
+    id: CHART-category
+    children: []
+    meta:
+      chartId: 5
+      uuid: 63f79392-08fc-5f4f-8892-14dc03bf0f00
+      sliceName: Revenue by product category, Q2 and Q3 2026 ($)
+      width: 7
+      height: 40
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-who
+  ROW-orders:
+    type: ROW
+    id: ROW-orders
+    children:
+    - MARKDOWN-orders
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  MARKDOWN-orders:
+    type: MARKDOWN
+    id: MARKDOWN-orders
+    children: []
+    meta:
+      width: 12
+      height: 10
+      code: '### 5. Which orders?
+
+
+        Right-click a bar above, then choose "Drill to detail by" and "all", to list
+        the order lines behind it.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-orders
+metadata:
+  filter_scopes: {}
+  expanded_slices: {}
+  refresh_frequency: 0
+  timed_refresh_immune_slices: []
+  color_scheme: null
+  label_colors:
+    Revenue: '#2563eb'
+    revenue: '#2563eb'
+    Attainment: '#2563eb'
+    attainment: '#2563eb'
+    web: '#2563eb'
+    mobile: '#0f9d8a'
+    partner: '#8b5cf6'
+    Q2 2026: '#7b8494'
+    Q3 2026: '#2563eb'
+  shared_label_colors: {}
+  color_scheme_domain: []
+  cross_filters_enabled: true
+  native_filter_configuration:
+  - id: NATIVE_FILTER-region
+    name: Region
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: Changes every chart.
+    targets:
+    - datasetUuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536
+      column:
+        name: region
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+  - id: NATIVE_FILTER-channel
+    name: Channel
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: Changes every chart except attainment. Targets are not set by channel.
+    targets:
+    - datasetUuid: a50d3f47-2c83-582d-a44b-7bb8c09e9c04
+      column:
+        name: channel
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 1
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+    chartsInScope: &id001
+    - 1
+    - 2
+    - 3
+    - 4
+    - 5
+  chart_configuration:
+    '1':
+      id: 1
+      crossFilters:
+        scope:
+          rootPath:
+          - ROOT_ID
+          excluded:
+          - 1
+        chartsInScope:
+        - 2
+        - 3
+        - 4
+        - 5
+    '2':
+      id: 2
+      crossFilters:
+        scope:
+          rootPath:
+          - ROOT_ID
+          excluded:
+          - 1
+          - 2
+        chartsInScope:
+        - 3
+        - 4
+        - 5
+    '3':
+      id: 3
+      crossFilters:
+        scope:
+          rootPath:
+          - ROOT_ID
+          excluded: *id001
+        chartsInScope: []
+    '4':
+      id: 4
+      crossFilters:
+        scope:
+          rootPath:
+          - ROOT_ID
+          excluded: *id001
+        chartsInScope: []
+    '5':
+      id: 5
+      crossFilters:
+        scope:
+          rootPath:
+          - ROOT_ID
+          excluded: *id001
+        chartsInScope: []
+theme_uuid: null
+version: 1.0.0

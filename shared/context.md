@@ -27,7 +27,7 @@ Always use the read-only user, `lab_ro`.
 
 - Grafana: the `Demo warehouse` datasource, uid `lab-warehouse`, type
   `grafana-postgresql-datasource`
-- Superset: the `monthly_kpis` and `daily_revenue` datasets
+- Superset: the `monthly_kpis`, `daily_revenue` and `line_facts` datasets
 - To test a query: `make sql Q="SELECT ..."`
 
 ## Governed sales metrics
@@ -39,16 +39,25 @@ Query the views in schema `metrics`. Do not calculate revenue from the raw
 | --- | --- | --- |
 | `metrics.monthly_kpis` | month and region | `month`, `region`, `revenue`, `revenue_target`, `attainment`, `orders`, `active_customers`, `avg_order_value` |
 | `metrics.daily_revenue` | day, region, segment and channel | `order_date`, `region`, `segment`, `channel`, `revenue`, `gross_margin`, `orders`, `customers` |
+| `metrics.line_facts` | order line | `order_id`, `ordered_at`, `order_date`, `segment`, `region`, `channel`, `category`, `product`, `units`, `revenue` |
 
 - **Revenue:** completed orders only, net of discounts. In Superset, use the
   saved metric `revenue`.
 - **Target:** the monthly plan for each region. Saved metric `target`.
 - **Attainment:** total revenue divided by total target. Never average the
   `attainment` column. Saved metric `attainment`.
-- **Orders:** completed orders. Saved metric `orders`.
+- **Orders:** completed orders. Saved metric `orders`. In `line_facts` an order
+  has several rows, so count distinct `order_id`. The saved metric does.
+- **Units:** units sold. Saved metric `units`, on `line_facts` only.
+- **Quarter:** calendar quarter, such as `Q3 2026`. A calculated column on the
+  Superset dataset `line_facts`, not in the view.
 
 `monthly_kpis` has targets but no channel. `daily_revenue` has channels but no
 target. A channel filter cannot apply to a chart that shows targets.
+
+Use `line_facts` for products and categories, or to list the orders behind a
+number. Use `daily_revenue` for everything else with a channel. Both give the
+same revenue.
 
 ## Live service metrics
 

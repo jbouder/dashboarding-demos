@@ -1,0 +1,667 @@
+{
+  "uid": "service-health",
+  "title": "Service health",
+  "description": "For the engineer on call: which service is in trouble, how bad is it, and what happened? Built from specs/service-health.md.",
+  "tags": [],
+  "timezone": "browser",
+  "editable": false,
+  "graphTooltip": 1,
+  "refresh": "5s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m"
+    ]
+  },
+  "schemaVersion": 41,
+  "templating": {
+    "list": [
+      {
+        "name": "service",
+        "label": "Service",
+        "type": "custom",
+        "query": "checkout,inventory,payments,search,web",
+        "current": {
+          "text": "checkout",
+          "value": "checkout"
+        },
+        "options": [
+          {
+            "text": "checkout",
+            "value": "checkout",
+            "selected": true
+          },
+          {
+            "text": "inventory",
+            "value": "inventory",
+            "selected": false
+          },
+          {
+            "text": "payments",
+            "value": "payments",
+            "selected": false
+          },
+          {
+            "text": "search",
+            "value": "search",
+            "selected": false
+          },
+          {
+            "text": "web",
+            "value": "web",
+            "selected": false
+          }
+        ],
+        "multi": false,
+        "includeAll": false,
+        "hide": 0
+      }
+    ]
+  },
+  "annotations": {
+    "list": [
+      {
+        "name": "Incidents",
+        "enable": true,
+        "hide": true,
+        "iconColor": "#d92d20",
+        "datasource": {
+          "type": "grafana-postgresql-datasource",
+          "uid": "lab-warehouse"
+        },
+        "target": {
+          "refId": "Anno",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT extract(epoch FROM started_at) * 1000 AS time, extract(epoch FROM least(ends_at, now())) * 1000 AS timeend,\n  initcap(kind) || ' incident on ' || service AS text\nFROM ops.incidents\nWHERE service = '$service' AND started_at <= $__timeTo()::timestamptz AND ends_at >= $__timeFrom()::timestamptz AND started_at <= now()"
+        }
+      }
+    ]
+  },
+  "links": [
+    {
+      "title": "Back to the last hour",
+      "type": "link",
+      "icon": "arrow-left",
+      "url": "/d/service-health/service-health?var-service=${service}&from=now-1h&to=now",
+      "targetBlank": false,
+      "includeVars": false,
+      "keepTime": false,
+      "tags": [],
+      "asDropdown": false,
+      "tooltip": "Undo the zoom and keep the service"
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "type": "table",
+      "title": "All services right now, worst first. Select a name to show it below",
+      "description": "Always live: this table does not follow the time picker. Unhealthy: the error rate over the last minute is above 5%, the same limit as the alert. No recent data: the newest data is over a minute old. A latency incident does not change the status.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH services(service) AS (VALUES ('checkout'), ('inventory'), ('payments'), ('search'), ('web')),\nrecent AS (\n  SELECT service, max(ts) AS newest,\n    sum(errors) FILTER (WHERE ts > now() - interval '1 minute')::float\n      / nullif(sum(requests) FILTER (WHERE ts > now() - interval '1 minute'), 0) AS error_rate,\n    sum(requests) FILTER (WHERE ts > now() - interval '1 minute')::float / 60 AS rps,\n    max(p95_latency_ms) FILTER (WHERE ts > now() - interval '1 minute')::float AS p95\n  FROM ops.request_metrics WHERE ts > now() - interval '24 hours' GROUP BY service\n),\nday AS (\n  SELECT service, count(*) AS incidents FROM ops.incidents\n  WHERE started_at <= now() AND ends_at > now() - interval '24 hours' GROUP BY service\n),\nlive AS (\n  SELECT s.service, r.newest, r.error_rate, r.rps, r.p95, coalesce(d.incidents, 0) AS incidents,\n    (SELECT initcap(i.kind) FROM ops.incidents i\n      WHERE i.service = s.service AND i.started_at <= now() AND i.ends_at > now() - interval '1 minute'\n      ORDER BY i.started_at DESC LIMIT 1) AS incident,\n    CASE WHEN r.newest IS NULL OR r.newest < now() - interval '1 minute' THEN 'No recent data'\n      WHEN r.error_rate > 0.05 THEN 'Unhealthy' ELSE 'Healthy' END AS status\n  FROM services s LEFT JOIN recent r USING (service) LEFT JOIN day d USING (service)\n)\nSELECT service AS \"Service\", status AS \"Status\", error_rate AS \"Error rate (limit 5%)\",\n  rps AS \"Requests per second\", p95 AS \"Highest p95 latency\",\n  coalesce(incident, 'None') AS \"Current incident\", incidents AS \"Incidents, last 24 hours\",\n  CASE WHEN newest IS NOT NULL THEN greatest(0, extract(epoch FROM now() - newest))::float END AS \"Data age (h:m:s)\"\nFROM live\nORDER BY CASE WHEN status = 'Unhealthy' THEN 0 WHEN status = 'No recent data' THEN 1 WHEN incident IS NOT NULL THEN 2 ELSE 3 END, service"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No data"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Service"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Show ${__value.text} below",
+                    "url": "/d/service-health/service-health?var-service=${__value.raw}&${__url_time_range}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "thresholds"
+                }
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "#5a6270",
+                      "value": null
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "Healthy": {
+                        "text": "Healthy",
+                        "color": "#5a6270",
+                        "index": 0
+                      },
+                      "Unhealthy": {
+                        "text": "Unhealthy",
+                        "color": "#d92d20",
+                        "index": 1
+                      },
+                      "No recent data": {
+                        "text": "No recent data",
+                        "color": "#b54708",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Error rate (limit 5%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests per second"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Highest p95 latency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Data age (h:m:s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dthms"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "$service: error rate, over the minute before each point (dashed line: 5% alert limit)",
+      "description": "Is the selected service failing, since when, and how badly? Shaded: an incident. Gaps mean there was no data.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 24,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH rolling AS (\n  SELECT ts,\n    sum(errors) OVER last_minute::float / nullif(sum(requests) OVER last_minute, 0) AS error_rate\n  FROM ops.request_metrics\n  WHERE service = '$service'\n    AND ts >= $__timeFrom()::timestamptz - interval '1 minute'\n    AND ts <= $__timeTo()::timestamptz\n  WINDOW last_minute AS (ORDER BY ts RANGE BETWEEN interval '1 minute' PRECEDING AND CURRENT ROW)\n)\nSELECT\n  time_bucket_gapfill('$__interval'::interval, ts, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(error_rate) AS \"Error rate\"\nFROM rolling\nWHERE ts >= $__timeFrom()::timestamptz AND ts <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0,
+            "axisSoftMax": 0.06,
+            "thresholdsStyle": {
+              "mode": "dashed"
+            }
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "percentunit",
+          "decimals": 1,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "transparent",
+                "value": null
+              },
+              {
+                "color": "#d92d20",
+                "value": 0.05
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "10s"
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "$service: requests per second",
+      "description": "Complete minutes only, so the newest point can be up to two minutes old. Shaded: an incident.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "WITH buckets AS (\n  SELECT time_bucket('$__interval'::interval, ts) AS bucket, sum(requests) AS requests, min(ts) AS first_ts, max(ts) AS last_ts\n  FROM ops.request_metrics\n  WHERE service = '$service'\n    AND ts >= time_bucket('$__interval'::interval, $__timeFrom()::timestamptz)\n    AND ts < time_bucket('$__interval'::interval, least($__timeTo()::timestamptz, now()))\n  GROUP BY 1\n)\nSELECT\n  time_bucket_gapfill('$__interval'::interval, bucket, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(CASE\n    WHEN first_ts > bucket + interval '15 seconds'\n      OR last_ts < bucket + '$__interval'::interval - interval '15 seconds' THEN NULL\n    ELSE requests / extract(epoch FROM '$__interval'::interval)\n  END)::float AS \"Requests per second\"\nFROM buckets\nWHERE bucket >= $__timeFrom()::timestamptz - '$__interval'::interval AND bucket <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "reqps",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5a6270",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "1m"
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "$service: p95 latency, highest in each minute",
+      "description": "95% of requests were faster than this. Each point is the highest 5-second reading in that minute. There is no agreed limit. Shaded: an incident.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "time_series",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT\n  time_bucket_gapfill('$__interval'::interval, ts, $__timeFrom()::timestamptz, $__timeTo()::timestamptz) AS time,\n  max(p95_latency_ms) AS \"p95 latency\"\nFROM ops.request_metrics\nWHERE service = '$service' AND ts >= $__timeFrom()::timestamptz AND ts <= $__timeTo()::timestamptz\nGROUP BY 1\nORDER BY 1"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#5794f2"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "never",
+            "spanNulls": false,
+            "axisSoftMin": 0
+          },
+          "min": 0,
+          "noValue": "No data",
+          "unit": "ms",
+          "decimals": 0,
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#5a6270",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "showLegend": false,
+          "displayMode": "list",
+          "placement": "bottom"
+        },
+        "tooltip": {
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "interval": "1m"
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "$service: incidents, last 24 hours. Select a start time to zoom the charts to it",
+      "description": "Newest first. This list does not follow the time picker.",
+      "datasource": {
+        "type": "grafana-postgresql-datasource",
+        "uid": "lab-warehouse"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 24,
+        "x": 0,
+        "y": 17
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-postgresql-datasource",
+            "uid": "lab-warehouse"
+          },
+          "format": "table",
+          "rawQuery": true,
+          "editorMode": "code",
+          "rawSql": "SELECT\n  CASE WHEN ends_at > now() THEN 'Ongoing' ELSE 'Ended' END AS \"Status\",\n  initcap(kind) AS \"Type\",\n  started_at AS \"Started\",\n  CASE WHEN ends_at <= now() THEN ends_at END AS \"Ended\",\n  extract(epoch FROM least(ends_at, now()) - started_at)::float AS \"Lasted\",\n  (extract(epoch FROM started_at - interval '2 minutes') * 1000)::bigint::text AS from_ms,\n  (extract(epoch FROM least(ends_at, now()) + interval '2 minutes') * 1000)::bigint::text AS to_ms\nFROM ops.incidents\nWHERE service = '$service' AND started_at <= now() AND ends_at > now() - interval '24 hours'\nORDER BY started_at DESC"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left"
+          },
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "text"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "text",
+                "value": null
+              }
+            ]
+          },
+          "noValue": "No incidents for this service in the last 24 hours"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Started"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MMM D, YYYY HH:mm:ss"
+              },
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Zoom the charts to this incident",
+                    "url": "/d/service-health/service-health?var-service=${service}&from=${__data.fields.from_ms}&to=${__data.fields.to_ms}",
+                    "targetBlank": false
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ended"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "time:MMM D, YYYY HH:mm:ss"
+              },
+              {
+                "id": "noValue",
+                "value": "-"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Lasted"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dthms"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "from_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": true
+                }
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "to_ms"
+            },
+            "properties": [
+              {
+                "id": "custom.hideFrom",
+                "value": {
+                  "viz": true,
+                  "legend": true,
+                  "tooltip": true
+                }
+              },
+              {
+                "id": "custom.hidden",
+                "value": true
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      }
+    }
+  ]
+}

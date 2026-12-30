@@ -1,0 +1,29 @@
+slice_name: Revenue by month, January to October 2026 ($)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  row_limit: 10000
+  rich_tooltip: true
+  show_value: true
+  metrics:
+  - revenue
+  x_axis: order_date
+  time_grain_sqla: P1M
+  groupby: []
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: order_date
+    operator: TEMPORAL_RANGE
+    comparator: '2026-01-01 : 2026-11-01'
+  y_axis_format: $,.3s
+  show_legend: false
+  x_axis_time_format: '%b %Y'
+query_context: null
+cache_timeout: null
+uuid: 12386473-b87d-5003-bb75-5e509eb933af
+version: 1.0.0
+dataset_uuid: a50d3f47-2c83-582d-a44b-7bb8c09e9c04
