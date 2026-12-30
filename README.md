@@ -55,6 +55,26 @@ Then follow [`PROMPTS.md`](PROMPTS.md).
 To change a dashboard, change its spec first. [`AGENTS.md`](AGENTS.md) gives AI
 agents these rules, and `make check-specs` enforces them on every pull request.
 
+## Add a demo
+
+1. Create a branch from `main`.
+2. Copy [`specs/TEMPLATE.md`](specs/TEMPLATE.md) to `specs/<name>.md`, and fill
+   it in. The file name becomes the dashboard's name everywhere.
+3. Run the prompts in [`PROMPTS.md`](PROMPTS.md).
+4. Run `make check-specs`, then commit the spec and dashboard together.
+
+Grafana shows the dashboards on the branch you have checked out. Superset keeps
+its dashboards when you change branches. Remove one with
+`make superset-delete NAME=<name>`.
+
+If the demo needs data that is not here yet:
+
+| To add | Change |
+| --- | --- |
+| A Superset dataset or metric | `DATASETS` in `superset/setup.py`, and its definition in `shared/context.md` |
+| Sales data | The scripts in `warehouse/seed/`. Raise `DATA_VERSION`, or the new data will not load |
+| Known answers | `shared/expected.json` and `scripts/check.py` |
+
 ## What is here
 
 | Path | Holds |
