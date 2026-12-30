@@ -1,0 +1,11 @@
+# Loads every dashboard in dashboards/grafana/. Git is the source: Grafana
+# picks up file changes within seconds, and does not save edits made in its UI.
+apiVersion: 1
+providers:
+  - name: demos
+    folder: Demos
+    type: file
+    updateIntervalSeconds: 5
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
