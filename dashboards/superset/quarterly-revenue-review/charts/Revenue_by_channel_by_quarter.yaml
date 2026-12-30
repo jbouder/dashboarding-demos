@@ -1,0 +1,34 @@
+slice_name: Revenue by channel, by quarter ($)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  metrics:
+  - revenue
+  x_axis: order_date
+  time_grain_sqla: P3M
+  groupby:
+  - channel
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: order_date
+    operator: TEMPORAL_RANGE
+    comparator: '2025-10-01 : 2026-10-01'
+  row_limit: 10000
+  y_axis_format: $,.3s
+  show_value: true
+  show_legend: true
+  legendOrientation: top
+  legendType: scroll
+  x_axis_time_format: Q%q %Y
+  sort_series_type: sum
+  sort_series_ascending: false
+  rich_tooltip: true
+query_context: null
+cache_timeout: null
+uuid: c1c99b25-81d1-4fde-b4b2-e3a5915df660
+version: 1.0.0
+dataset_uuid: ded23e39-3a81-513e-8433-9411cb2ffe80

@@ -1,0 +1,46 @@
+slice_name: Revenue and target by month ($)
+description: null
+certified_by: null
+certification_details: null
+viz_type: mixed_timeseries
+params:
+  viz_type: mixed_timeseries
+  x_axis: month
+  metrics:
+  - revenue
+  seriesType: bar
+  area: false
+  yAxisIndex: 0
+  metrics_b:
+  - target
+  seriesTypeB: line
+  areaB: false
+  yAxisIndexB: 0
+  show_legend: true
+  zoomable: false
+  rich_tooltip: true
+  time_grain_sqla: P1M
+  row_limit: 10000
+  y_axis_format: $,.3s
+  y_axis_format_secondary: $,.3s
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: TEMPORAL_RANGE
+    comparator: '2025-10-01 : 2026-10-01'
+  x_axis_time_format: '%b %Y'
+  legendOrientation: top
+  legendType: scroll
+  markerEnabledB: true
+  adhoc_filters_b:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: TEMPORAL_RANGE
+    comparator: '2025-10-01 : 2026-10-01'
+query_context: null
+cache_timeout: null
+uuid: 4fde5d9d-fb95-4b99-ae99-637afee2161f
+version: 1.0.0
+dataset_uuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536

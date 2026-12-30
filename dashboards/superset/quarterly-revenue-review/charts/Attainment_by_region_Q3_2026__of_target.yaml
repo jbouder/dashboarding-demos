@@ -1,0 +1,43 @@
+slice_name: Attainment by region, Q3 2026 (% of target)
+description: null
+certified_by: null
+certification_details: null
+viz_type: echarts_timeseries_bar
+params:
+  viz_type: echarts_timeseries_bar
+  metrics:
+  - attainment
+  x_axis: region
+  x_axis_sort_series_type: name
+  x_axis_sort_series_ascending: true
+  time_grain_sqla: null
+  granularity_sqla: null
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: '>='
+    comparator: '2026-07-01'
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: <
+    comparator: '2026-10-01'
+  row_limit: 10000
+  y_axis_format: .1%
+  show_legend: false
+  legend_orientation: right
+  orientation: horizontal
+  x_axis_sort: attainment
+  x_axis_sort_asc: false
+  show_value: true
+  rich_tooltip: true
+  y_axis_bounds:
+  - 0
+  - 1.2
+  truncateYAxis: true
+query_context: null
+cache_timeout: null
+uuid: 557ec49a-e2da-492d-b116-49759ca4b208
+version: 1.0.0
+dataset_uuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536
