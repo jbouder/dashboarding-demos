@@ -1,7 +1,8 @@
 # Prompts
 
 The same three prompts build every dashboard. Only the spec changes. Run them
-in Claude Code, in this repository, one at a time.
+in Claude Code, in this repository, one at a time. `AGENTS.md` holds the rules
+behind them.
 
 ## 1. Plan
 
@@ -25,7 +26,7 @@ with the reason. Then build the dashboard at the spec's output.
   `make sql`. Grafana loads the file within seconds.
 - **Superset:** Claude makes the charts and a basic dashboard through the MCP
   server, and exports it. It then edits the YAML for headings, layout and
-  filters, and imports it. The steps are in `CLAUDE.md`.
+  filters, and imports it. The steps are in `AGENTS.md`.
 
 ## 3. Check
 

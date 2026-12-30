@@ -2,6 +2,7 @@
 #
 #   make up                          start everything, with the data loaded
 #   make check                       check the data matches shared/expected.json
+#   make check-specs                 check every dashboard matches a spec
 #   make mcp                         connect Claude Code to Superset
 #   make incident                    3 minutes of errors on checkout
 #   make sql Q="SELECT ..."          run a query as the read-only user
@@ -14,10 +15,10 @@
 #   make down                        stop, keep the data
 #   make reset                       stop and delete all data
 
-.PHONY: help up check mcp incident sql superset-export superset-import superset-delete logs down reset
+.PHONY: help up check check-specs mcp incident sql superset-export superset-import superset-delete logs down reset
 
 help:
-	@sed -n '3,17p' Makefile | sed 's/^# \{0,1\}//'
+	@sed -n '3,18p' Makefile | sed 's/^# \{0,1\}//'
 
 up:
 	docker compose build seed
@@ -28,6 +29,9 @@ up:
 
 check:
 	@python3 scripts/check.py
+
+check-specs:
+	@python3 scripts/check_specs.py
 
 mcp:
 	claude mcp add --transport http superset http://localhost:$${SUPERSET_MCP_PORT:-5008}/mcp

@@ -52,7 +52,8 @@ Then follow [`PROMPTS.md`](PROMPTS.md).
    [quality bar](shared/quality-bar.md).
 5. **Commit.** Put the spec and dashboard in one pull request.
 
-To change a dashboard, change its spec first.
+To change a dashboard, change its spec first. [`AGENTS.md`](AGENTS.md) gives AI
+agents these rules, and `make check-specs` enforces them on every pull request.
 
 ## What is here
 
@@ -62,7 +63,8 @@ To change a dashboard, change its spec first.
 | `shared/` | Metric definitions, design rules, the quality bar and known answers |
 | `dashboards/` | The committed dashboards |
 | `grafana/`, `superset/`, `warehouse/` | Setup for each platform and the data |
-| `scripts/` | The incident, the data check, and Superset export and import |
+| [`AGENTS.md`](AGENTS.md) | The spec-driven rules AI agents follow |
+| `scripts/` | The incident, the data and spec checks, and Superset export and import |
 | [`RUNBOOK.md`](RUNBOOK.md) | Timings and fallbacks for the talk |
 
 ## Limits
