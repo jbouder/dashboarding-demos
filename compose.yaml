@@ -1,0 +1,135 @@
+# Grafana and Superset on one shared warehouse. Use `make` (see `make help`).
+name: dashboarding-demos
+
+x-warehouse-url: &warehouse-url postgresql://lab:${WAREHOUSE_PASSWORD:-lab}@warehouse:5432/lab
+
+x-superset: &superset
+  image: apache/superset:6.1.0-dev
+  environment:
+    SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+    SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:-demo-local-only-change-me-7c1f0e42a9}
+    SUPERSET_METADATA_URL: postgresql+psycopg2://lab:${WAREHOUSE_PASSWORD:-lab}@warehouse:5432/superset
+    SUPERSET_ADMIN_USERNAME: admin
+    SUPERSET_ADMIN_PASSWORD: ${SUPERSET_ADMIN_PASSWORD:-admin}
+    WAREHOUSE_RO_URL: postgresql+psycopg2://lab_ro:lab_ro@warehouse:5432/lab
+  volumes:
+    - ./superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+    - ./superset/init.sh:/app/demo/init.sh:ro
+    - ./superset/setup.py:/app/demo/setup.py:ro
+
+services:
+  # --- Data ------------------------------------------------------------------
+  warehouse:
+    image: timescale/timescaledb:2.32.1-pg17
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: ${WAREHOUSE_PASSWORD:-lab}
+      POSTGRES_DB: lab
+      TIMESCALEDB_TELEMETRY: "off"
+    ports:
+      - "127.0.0.1:${WAREHOUSE_PORT:-5433}:5432"
+    volumes:
+      - warehouse:/var/lib/postgresql/data
+      - ./warehouse/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d lab"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  # One-shot: loads the sales data, the same every time. Skips if loaded.
+  seed:
+    build: ./warehouse/seed
+    image: dashboarding-demos-seed:local
+    environment:
+      WAREHOUSE_URL: *warehouse-url
+      SEED: ${SEED:-42}
+      SEED_DATE: ${SEED_DATE:-2026-11-21}
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+  # Writes live service metrics every few seconds.
+  stream:
+    image: dashboarding-demos-seed:local
+    command: ["python", "stream.py"]
+    environment:
+      WAREHOUSE_URL: *warehouse-url
+    restart: unless-stopped
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+
+  # --- Grafana ---------------------------------------------------------------
+  grafana:
+    image: grafana/grafana:13.2.6
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_DASHBOARDS_MIN_REFRESH_INTERVAL: 5s
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3001}:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./dashboards/grafana:/var/lib/grafana/dashboards:ro
+      - grafana:/var/lib/grafana
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health | grep -q ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+
+  # --- Superset --------------------------------------------------------------
+  superset-init:
+    <<: *superset
+    command: ["bash", "/app/demo/init.sh"]
+    depends_on:
+      warehouse:
+        condition: service_healthy
+
+  # Connection, governed datasets, saved metrics, roles and the EMEA user.
+  superset-setup:
+    <<: *superset
+    command: ["python", "/app/demo/setup.py"]
+    depends_on:
+      superset-init:
+        condition: service_completed_successfully
+      seed:
+        condition: service_completed_successfully
+
+  superset:
+    <<: *superset
+    command: ["/usr/bin/run-server.sh"]
+    ports:
+      - "127.0.0.1:${SUPERSET_PORT:-8088}:8088"
+    depends_on:
+      superset-setup:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8088/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  # Superset's MCP server. It acts as the admin: keep it local.
+  superset-mcp:
+    <<: *superset
+    command: ["superset", "mcp", "run", "--host", "0.0.0.0", "--port", "5008"]
+    ports:
+      - "127.0.0.1:${SUPERSET_MCP_PORT:-5008}:5008"
+    depends_on:
+      superset-setup:
+        condition: service_completed_successfully
+
+volumes:
+  warehouse:
+  grafana:

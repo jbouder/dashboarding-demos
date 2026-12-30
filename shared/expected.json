@@ -1,0 +1,15 @@
+{
+  "period": "Q3 2026",
+  "revenue": 5640861,
+  "attainment_pct": 98.6,
+  "attainment_pct_by_region": {
+    "EMEA": 89.6,
+    "LATAM": 93.3,
+    "APAC": 100.8,
+    "North America": 104.9
+  },
+  "emea_partner_revenue": {
+    "Q2 2026": 297066,
+    "Q3 2026": 94135
+  }
+}
