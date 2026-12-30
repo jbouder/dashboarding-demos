@@ -52,6 +52,7 @@ Newest first. Record any change to the plan, and the reason.
 
 | Date | Decision | Why |
 | --- | --- | --- |
+| 2026-12-30 | Target is the darker orange, `#d9730d` | The design rules changed. The old orange was too faint on white |
 | 2026-12-30 | The monthly chart covers October 2025 to September 2026 | "Last 12 full months" would run past Q3. This matches the channel chart |
 | 2026-12-30 | One line at the top gives the period and the date the data ends | The design rules ask for freshness, and the layout had no place for it |
 | 2026-12-30 | The "Why?" text tells the reader to select the lowest region | With no filter, nothing shows that most of the partner drop is in EMEA |

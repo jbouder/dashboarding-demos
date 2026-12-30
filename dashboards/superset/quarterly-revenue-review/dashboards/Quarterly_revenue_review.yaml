@@ -263,8 +263,8 @@ metadata:
   label_colors:
     Revenue: '#2563eb'
     revenue: '#2563eb'
-    Target: '#f08c2e'
-    target: '#f08c2e'
+    Target: '#d9730d'
+    target: '#d9730d'
     Attainment: '#2563eb'
     attainment: '#2563eb'
     web: '#2563eb'
