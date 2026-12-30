@@ -129,6 +129,14 @@ services:
     depends_on:
       superset-setup:
         condition: service_completed_successfully
+    # The image's own check tests port 8088, which this service does not use.
+    # Any HTTP answer will do: a plain GET is not a valid MCP request.
+    healthcheck:
+      test: ["CMD", "curl", "-sS", "-m", "3", "-o", "/dev/null", "http://localhost:5008/mcp"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
 
 volumes:
   warehouse:
