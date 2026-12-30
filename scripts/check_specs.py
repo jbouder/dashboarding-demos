@@ -32,7 +32,7 @@ def check_spec(path: Path) -> None:
     text = path.read_text()
     where = path.relative_to(ROOT)
     parts = re.split(r"^## (.+)$", text, flags=re.M)
-    bodies = dict(zip((p.strip() for p in parts[1::2]), parts[2::2], strict=True))
+    bodies = dict(zip((p.strip() for p in parts[1::2]), parts[2::2]))
     for section in SECTIONS:
         if not bodies.get(section, "").strip():
             problems.append(f"{where}: the {section} section is missing or empty")
