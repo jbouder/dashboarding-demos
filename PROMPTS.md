@@ -4,6 +4,11 @@ The same three prompts build every dashboard. Only the spec changes. Run them
 in Claude Code, in this repository, one at a time. `AGENTS.md` holds the rules
 behind them.
 
+Replace `<name>` in the Plan prompt with the name of a spec:
+
+- `checkout-oncall`, for Grafana
+- `quarterly-revenue-review`, for Superset
+
 ## 1. Plan
 
 ```text
