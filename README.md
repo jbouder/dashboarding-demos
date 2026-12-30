@@ -35,13 +35,50 @@ make check   # check the data matches the known answers
 make mcp     # connect Claude Code to Superset
 ```
 
-Then follow [`PROMPTS.md`](PROMPTS.md).
+Then [run a demo](#run-a-demo).
 
 | | URL | Sign-in |
 | --- | --- | --- |
 | Grafana | <http://localhost:3001> | None needed to view |
 | Superset | <http://localhost:8088> | `admin` / `admin` |
 | Superset, EMEA only | <http://localhost:8088> | `emea` / `emea-viewer-1` |
+
+## Run a demo
+
+Start with Grafana. It is the simpler of the two.
+
+1. Create a branch: `git switch -c my-checkout-demo`.
+2. Run `claude` in this folder.
+3. **Plan.** Paste the Plan prompt from [`PROMPTS.md`](PROMPTS.md), with
+   `checkout-oncall` as the name. Claude lists the panels, and asks about gaps in
+   the spec. Answer its questions, or change a panel.
+4. **Build.** Paste the Build prompt. When it finishes, open
+   <http://localhost:3001/d/checkout-oncall>.
+5. **Check.** Paste the Check prompt with a screenshot of the dashboard. Claude
+   reports pass or fail for each check, then fixes the failures.
+6. **Try it.** Run `make incident`. The status changes to "Unhealthy" in about
+   30 seconds. The incident lasts 3 minutes, and the status recovers about 30
+   seconds after it ends.
+7. **Compare.** Look at the finished version in
+   [`examples/`](examples/README.md). Yours will differ a little.
+8. **Commit** the spec and dashboard together.
+
+For Superset, follow the same steps, with these changes:
+
+- Use a new branch from `main`, and `quarterly-revenue-review` as the name.
+- Open <http://localhost:8088/superset/dashboard/quarterly-revenue-review/>, and
+  sign in as `admin`.
+- To try it, select EMEA in the Region filter. Partner revenue falls from about
+  $297K in Q2 to about $94K in Q3.
+
+To start again, commit your work, then run:
+
+```sh
+make superset-delete NAME=quarterly-revenue-review   # Superset only
+git switch main
+```
+
+Grafana removes its dashboard by itself when you change branches.
 
 ## How it works
 
