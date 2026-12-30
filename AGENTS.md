@@ -28,6 +28,9 @@ A chat message is not.
 8. **Commit them together.** A commit that changes a dashboard changes its spec
    too. Run `make check-specs` first, and fix what it reports. Never edit the
    check or its workflow to get past a failure.
+9. **Leave the examples alone.** `examples/` holds finished versions of the
+   demos. Do not read or copy them when you plan or build from a spec, unless
+   the person asks. The spec is the source, not an earlier answer.
 
 If someone asks you to skip a step, say which rule it breaks and what is lost.
 If they still want to, record it under Decisions.

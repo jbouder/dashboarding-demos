@@ -1,0 +1,29 @@
+slice_name: Revenue, Q3 2026
+description: null
+certified_by: null
+certification_details: null
+viz_type: big_number_total
+params:
+  viz_type: big_number_total
+  metric: revenue
+  subheader: Completed orders, net of discounts
+  y_axis_format: $,.3s
+  adhoc_filters:
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: '>='
+    comparator: '2026-07-01'
+  - clause: WHERE
+    expressionType: SIMPLE
+    subject: month
+    operator: <
+    comparator: '2026-10-01'
+  header_font_size: 0.5
+  subheader_font_size: 0.15
+  subtitle_font_size: 0.15
+query_context: null
+cache_timeout: null
+uuid: 69b92bc2-8309-4f94-9d83-8e6ba8b936cd
+version: 1.0.0
+dataset_uuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536

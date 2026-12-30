@@ -8,8 +8,9 @@ demos, each built from a written spec and committed to source:
 | Checkout on-call | Grafana | An engineer, at 3 a.m. | [`specs/checkout-oncall.md`](specs/checkout-oncall.md) |
 | Quarterly revenue review | Superset | An executive, before a meeting | [`specs/quarterly-revenue-review.md`](specs/quarterly-revenue-review.md) |
 
-**Status:** the specs, data and platforms are ready. The dashboards have not
-been built yet.
+**Status:** the specs, data and platforms are ready. `dashboards/` is empty, so
+you can build both yourself. To see finished versions, open
+[`examples/`](examples/README.md).
 
 ## Why specs
 
@@ -82,6 +83,7 @@ If the demo needs data that is not here yet:
 | `specs/` | One spec per dashboard, and a template |
 | `shared/` | Metric definitions, design rules, the quality bar and known answers |
 | `dashboards/` | The committed dashboards |
+| [`examples/`](examples/README.md) | Finished versions of both demos, with their specs |
 | `grafana/`, `superset/`, `warehouse/` | Setup for each platform and the data |
 | [`AGENTS.md`](AGENTS.md) | The spec-driven rules AI agents follow |
 | `scripts/` | The incident, the data and spec checks, and Superset export and import |

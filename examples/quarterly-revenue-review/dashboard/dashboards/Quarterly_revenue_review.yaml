@@ -1,0 +1,337 @@
+dashboard_title: Quarterly revenue review
+description: null
+css: null
+slug: quarterly-revenue-review
+certified_by: null
+certification_details: null
+published: true
+uuid: ccf2ee02-511a-41b6-be62-3045963eedeb
+position:
+  DASHBOARD_VERSION_KEY: v2
+  ROOT_ID:
+    type: ROOT
+    id: ROOT_ID
+    children:
+    - GRID_ID
+  GRID_ID:
+    type: GRID
+    id: GRID_ID
+    children:
+    - ROW-answer-text
+    - ROW-answer
+    - ROW-explain
+    - ROW-detail-text
+    - ROW-detail
+    parents:
+    - ROOT_ID
+  ROW-answer-text:
+    type: ROW
+    id: ROW-answer-text
+    children:
+    - MARKDOWN-answer
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  MARKDOWN-answer:
+    type: MARKDOWN
+    id: MARKDOWN-answer
+    children: []
+    meta:
+      width: 12
+      height: 13
+      code: '**Q3 2026:** July 1 to September 30, 2026. Sales data through November 21, 2026.
+
+
+        ### Did we hit target?
+
+
+        Attainment below 100% means revenue missed the plan.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-answer-text
+  ROW-answer:
+    type: ROW
+    id: ROW-answer
+    children:
+    - CHART-revenue
+    - CHART-target
+    - CHART-attainment
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  CHART-revenue:
+    type: CHART
+    id: CHART-revenue
+    children: []
+    meta:
+      chartId: 1
+      height: 22
+      sliceName: Revenue, Q3 2026
+      uuid: 69b92bc2-8309-4f94-9d83-8e6ba8b936cd
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-answer
+  CHART-target:
+    type: CHART
+    id: CHART-target
+    children: []
+    meta:
+      chartId: 2
+      height: 22
+      sliceName: Target, Q3 2026
+      uuid: 3ecdfd33-8885-48cb-8fdc-b900eca5682f
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-answer
+  CHART-attainment:
+    type: CHART
+    id: CHART-attainment
+    children: []
+    meta:
+      chartId: 3
+      height: 22
+      sliceName: Attainment, Q3 2026
+      uuid: 66e9bd66-1a7d-4d24-8e7d-3e748b034e9b
+      width: 4
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-answer
+  ROW-explain:
+    type: ROW
+    id: ROW-explain
+    children:
+    - COLUMN-where
+    - COLUMN-why
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  COLUMN-where:
+    type: COLUMN
+    id: COLUMN-where
+    children:
+    - MARKDOWN-where
+    - CHART-where
+    meta:
+      background: BACKGROUND_TRANSPARENT
+      width: 5
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+  MARKDOWN-where:
+    type: MARKDOWN
+    id: MARKDOWN-where
+    children: []
+    meta:
+      width: 5
+      height: 10
+      code: '### Where did we miss?
+
+
+        The lowest region is first. A region below 100% missed its target.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+    - COLUMN-where
+  CHART-where:
+    type: CHART
+    id: CHART-where
+    children: []
+    meta:
+      chartId: 4
+      height: 42
+      sliceName: Attainment by region, Q3 2026 (% of target)
+      uuid: 557ec49a-e2da-492d-b116-49759ca4b208
+      width: 5
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+    - COLUMN-where
+  COLUMN-why:
+    type: COLUMN
+    id: COLUMN-why
+    children:
+    - MARKDOWN-why
+    - CHART-why
+    meta:
+      background: BACKGROUND_TRANSPARENT
+      width: 7
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+  MARKDOWN-why:
+    type: MARKDOWN
+    id: MARKDOWN-why
+    children: []
+    meta:
+      width: 7
+      height: 10
+      code: '### Why?
+
+
+        Select the lowest region in the Region filter. Then look for a channel that fell from Q2 to Q3.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+    - COLUMN-why
+  CHART-why:
+    type: CHART
+    id: CHART-why
+    children: []
+    meta:
+      chartId: 5
+      height: 42
+      sliceName: Revenue by channel, by quarter ($)
+      uuid: c1c99b25-81d1-4fde-b4b2-e3a5915df660
+      width: 7
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-explain
+    - COLUMN-why
+  ROW-detail-text:
+    type: ROW
+    id: ROW-detail-text
+    children:
+    - MARKDOWN-detail
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  MARKDOWN-detail:
+    type: MARKDOWN
+    id: MARKDOWN-detail
+    children: []
+    meta:
+      width: 12
+      height: 10
+      code: '### Detail
+
+
+        Compare each month''s revenue with its target, to see whether a miss is new or ongoing.'
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-detail-text
+  ROW-detail:
+    type: ROW
+    id: ROW-detail
+    children:
+    - CHART-detail
+    meta:
+      background: BACKGROUND_TRANSPARENT
+    parents:
+    - ROOT_ID
+    - GRID_ID
+  CHART-detail:
+    type: CHART
+    id: CHART-detail
+    children: []
+    meta:
+      chartId: 6
+      height: 42
+      sliceName: Revenue and target by month ($)
+      uuid: 4fde5d9d-fb95-4b99-ae99-637afee2161f
+      width: 12
+    parents:
+    - ROOT_ID
+    - GRID_ID
+    - ROW-detail
+metadata:
+  filter_scopes: {}
+  expanded_slices: {}
+  refresh_frequency: 0
+  timed_refresh_immune_slices: []
+  color_scheme: null
+  label_colors:
+    Revenue: '#2563eb'
+    revenue: '#2563eb'
+    Target: '#d9730d'
+    target: '#d9730d'
+    Attainment: '#2563eb'
+    attainment: '#2563eb'
+    web: '#2563eb'
+    mobile: '#0f9d8a'
+    partner: '#8b5cf6'
+  shared_label_colors: {}
+  color_scheme_domain: []
+  cross_filters_enabled: false
+  native_filter_configuration:
+  - id: NATIVE_FILTER-region
+    name: Region
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: Changes every chart.
+    targets:
+    - datasetUuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536
+      column:
+        name: region
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+  - id: NATIVE_FILTER-channel
+    name: Channel
+    type: NATIVE_FILTER
+    filterType: filter_select
+    description: Changes the channel chart only. Targets are not set by channel.
+    targets:
+    - datasetUuid: ded23e39-3a81-513e-8433-9411cb2ffe80
+      column:
+        name: channel
+    defaultDataMask:
+      extraFormData: {}
+      filterState: {}
+      ownState: {}
+    controlValues:
+      multiSelect: true
+      enableEmptyFilter: false
+      defaultToFirstItem: false
+      inverseSelection: false
+      searchAllOptions: false
+    cascadeParentIds: []
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded:
+      - 1
+      - 2
+      - 3
+      - 4
+      - 6
+  global_chart_configuration:
+    scope:
+      rootPath:
+      - ROOT_ID
+      excluded: []
+  chart_configuration: {}
+theme_uuid: null
+version: 1.0.0
