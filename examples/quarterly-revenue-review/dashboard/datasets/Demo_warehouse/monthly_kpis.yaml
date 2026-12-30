@@ -1,0 +1,163 @@
+table_name: monthly_kpis
+main_dttm_col: month
+currency_code_column: null
+description: Monthly revenue against target, by region.
+default_endpoint: null
+offset: 0
+cache_timeout: null
+catalog: null
+schema: metrics
+sql: null
+params: null
+template_params: null
+filter_select_enabled: true
+fetch_values_predicate: null
+extra: null
+normalize_columns: false
+always_filter_main_dttm: false
+folders: null
+uuid: 64ee4a59-069a-51ab-8abd-05c7d49fb536
+metrics:
+- metric_name: attainment
+  verbose_name: Attainment
+  metric_type: null
+  expression: SUM(revenue) / NULLIF(SUM(revenue_target), 0)
+  description: Revenue divided by target
+  d3format: .1%
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: revenue
+  verbose_name: Revenue
+  metric_type: null
+  expression: SUM(revenue)
+  description: Completed orders, net of discounts
+  d3format: $,.3s
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: target
+  verbose_name: Target
+  metric_type: null
+  expression: SUM(revenue_target)
+  description: Monthly plan
+  d3format: $,.3s
+  currency: null
+  extra: null
+  warning_text: null
+- metric_name: orders
+  verbose_name: Orders
+  metric_type: null
+  expression: SUM(orders)
+  description: Completed orders
+  d3format: ',d'
+  currency: null
+  extra: null
+  warning_text: null
+columns:
+- column_name: avg_order_value
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC(10, 2)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: revenue_target
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC(12, 2)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: revenue
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC(12, 2)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: attainment
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: NUMERIC(6, 3)
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: month
+  verbose_name: null
+  is_dttm: true
+  is_active: true
+  type: DATE
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: active_customers
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: orders
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: BIGINT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+- column_name: region
+  verbose_name: null
+  is_dttm: false
+  is_active: true
+  type: TEXT
+  advanced_data_type: null
+  groupby: true
+  filterable: true
+  expression: null
+  description: null
+  python_date_format: null
+  datetime_format: null
+  extra: null
+version: 1.0.0
+database_uuid: 2f022ccb-58da-5345-9b0b-7cb1b192e445
